@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HLS Video Player</title>
+  <title>Tokenized HLS Player</title>
   <style>
     * {
       box-sizing: border-box;
@@ -21,7 +21,7 @@
     video {
       width: 100%;
       height: 100%;
-      background-color: #000;
+      background: #000;
     }
   </style>
 </head>
@@ -32,13 +32,29 @@
   <script>
     const video = document.getElementById('video');
 
-    // Replace this with your own .m3u8 URL
-    const streamUrl = 'https://sonyeventsglobal.akamaized.net/hls/live/2094587/footlive0612/MAL/std_lrh-800300010.m3u8?hdnea=exp=1796599104~acl=/*~id=17615158521272619613746957598928~hmac=0055306191b2a31902e804bf5c031772a0030c807f0705884a128523dfed8ff5';
+    // Replace with your own .m3u8 URL (with or without query parameters)
+    const streamUrl = 'https://your-domain.com/hls/live/stream.m3u8?token=YOUR_TOKEN';
+    const tokenQuery = new URL(streamUrl).search.slice(1); // strips leading '?'
+
+    // Custom loader to forward query parameters (e.g., wildcard ACL tokens)
+    // to child playlists and .ts/.m4s segments
+    class QueryTokenLoader extends Hls.DefaultConfig.loader {
+      load(context, config, callbacks) {
+        if (tokenQuery && !context.url.includes(tokenQuery)) {
+          const separator = context.url.includes('?') ? '&' : '?';
+          context.url += separator + tokenQuery;
+        }
+        super.load(context, config, callbacks);
+      }
+    }
 
     if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
-        lowLatencyMode: true
+        lowLatencyMode: true,
+        loader: QueryTokenLoader
+        // If your CDN uses signed cookies instead of query strings, also set:
+        // xhrSetup: (xhr) => { xhr.withCredentials = true; }
       });
 
       hls.loadSource(streamUrl);
@@ -63,7 +79,7 @@
         }
       });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      // Native HLS playback for Safari / iOS
+      // Native HLS playback (Safari / iOS)
       video.src = streamUrl;
     } else {
       console.error('HLS playback is not supported in this browser.');
