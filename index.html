@@ -33,7 +33,7 @@
     const video = document.getElementById('video');
 
     // Replace with your own .m3u8 URL (with or without query parameters)
-    const streamUrl = 'https://your-domain.com/hls/live/stream.m3u8?token=YOUR_TOKEN';
+    const streamUrl = 'https://sonyeventsglobal.akamaized.net/hls/live/2094587/footlive0612/MAL/std_lrh-800300010.m3u8?hdnea=exp=1796599104~acl=/*~id=17615158521272619613746957598928~hmac=0055306191b2a31902e804bf5c031772a0030c807f0705884a128523dfed8ff5';
     const tokenQuery = new URL(streamUrl).search.slice(1); // strips leading '?'
 
     // Custom loader to forward query parameters (e.g., wildcard ACL tokens)
